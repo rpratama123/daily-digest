@@ -102,10 +102,11 @@ def _provider_line(label: str, result: CollectorResult) -> str:
         if not chosen_usage or not chosen_balance:
             return _unavailable(label)
         currency = escape(str(chosen_balance.get("currency", "")))
+        prefix = "$" if currency == "USD" else f"{currency} "
         marker = "~" if result.estimated else ""
         return (
-            f"{label}: {marker}{currency} {_money(chosen_usage.get('amount'))} / "
-            f"{currency} {_money(chosen_balance.get('amount'))}"
+            f"{label}: {marker}{prefix}{_money(chosen_usage.get('amount'))} / "
+            f"{prefix}{_money(chosen_balance.get('amount'))}"
         )
     if result.name == "vellum":
         if data.get("usage") is None or data.get("balance") is None:

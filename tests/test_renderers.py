@@ -13,9 +13,21 @@ def test_fixture_digest_is_concise_and_correctly_labeled() -> None:
     assert "Backups: 6/6 OK" in message
     assert "Expenses: Rp185.500 · 7 transactions" in message
     assert "Vellum: ~$1.42 / $18.20" in message
-    assert "DeepSeek: ~USD 0.21 / USD 8.72" in message
+    assert "OpenRouter: $0.87 / $12.43" in message
+    assert "DeepSeek: ~$0.21 / $8.72" in message
     assert "Codex weekly: 50% left · resets Tue, 15 Sep" in message
     assert "All systems normal" in message
+
+
+def test_deepseek_preserves_non_usd_currency() -> None:
+    report = fixture_report(date(2026, 9, 6))
+    deepseek = report.by_name("deepseek")
+    assert deepseek is not None
+    deepseek.data = {
+        "usage": [{"currency": "CNY", "amount": "0.21"}],
+        "balances": [{"currency": "CNY", "amount": "8.72"}],
+    }
+    assert "DeepSeek: ~CNY 0.21 / CNY 8.72" in render_telegram(report)
 
 
 def test_idr_requires_whole_integer() -> None:
